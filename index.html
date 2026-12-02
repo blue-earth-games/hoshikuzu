@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a24">
+<meta name="description" content="攻撃なし・残機なし。7つの弾幕を被弾ゼロで避けきる弾幕避けゲーム。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="星屑シューター">
+<meta property="og:title" content="星屑シューター 極">
+<meta property="og:description" content="攻撃なし・残機なし。上位0.1%しかクリアできない弾幕避けゲーム。">
+<title>星屑シューター 極</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜のゲームセンター、きらきらした弾幕
+   IDEA: 筐体（アーケード台）のような枠に入った縦画面STG
+   PICTURE: ゲーム画面そのもの。星空・自機・ボス・光る弾
+   COLOUR and TYPE: 深い藍の夜空、ピンク・シアン・金の弾 / DotGothic16 + Zen Kaku Gothic New
+   LAYOUT: 左にゲーム画面、右に計器パネル。600px以下は縦積み */
+:root{color-scheme:dark;--bg:#0b0a24;--panel:#15133a;--ink:#ecebff;--dim:#a9a6d6;--pink:#ff5fa2;--cyan:#5fe1ff;--gold:#ffd75f;--line:#2c2969}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a1f6e 0%,var(--bg) 55%) fixed;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:max(clamp(14px,3vw,32px),env(safe-area-inset-top)) max(3vw,12px,env(safe-area-inset-right)) max(clamp(14px,3vw,32px),env(safe-area-inset-bottom)) max(3vw,12px,env(safe-area-inset-left))}
+html,body{overscroll-behavior:none}
+@media(display-mode:standalone){.sub{display:none}h1{font-size:22px;margin-bottom:10px}}
+h1{font:400 clamp(26px,4vw,36px)/1.05 "DotGothic16",monospace;margin:0 0 4px;letter-spacing:.04em}
+.sub{color:var(--dim);margin:0 0 16px;font-size:14px}
+.cab{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:18px;align-items:start}
+.screen{position:relative;aspect-ratio:3/4;width:100%;border-radius:14px;overflow:hidden;background:#05041a;box-shadow:0 0 0 3px var(--line),0 0 0 7px #0f0d2e,0 20px 60px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line)}
+.stat span:first-child{color:var(--dim);font-size:14px}
+.stat b{font:400 22px/1 "DotGothic16",monospace;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;color:#1a0b2a;background:var(--gold)}
+button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.help{font-size:14px;color:var(--dim);margin:12px 0 0;padding:0;list-style:none}
+.help li{padding:3px 0}.help kbd{font:13px "DotGothic16",monospace;color:var(--ink);background:#0b0a24;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+.share{margin:0 0 14px;padding:12px;border-radius:12px;background:#0b0a24;border:1px solid var(--gold)}.share .bhead{margin:0 0 6px}
+.stext{margin:0 0 10px;font-size:14px;white-space:pre-wrap;user-select:all;-webkit-user-select:all}
+.sbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sb{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:10px;font:700 14px "Zen Kaku Gothic New",sans-serif;text-decoration:none;color:#fff;background:#000;box-shadow:inset 0 0 0 1px #ffffff33}
+.sb.line{background:#06c755}.sb.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.sb:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media(max-width:380px){.sbtns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}.bhead span{color:var(--dim);font-size:14px}.bhead b{font:400 18px "DotGothic16",monospace}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bd{text-align:center;font-size:12px;line-height:1.3;padding:6px 2px;border-radius:10px;background:#0b0a24;border:1px solid var(--line)}
+.bd svg{display:block;width:40px;height:40px;margin:0 auto 4px}
+.bd.off svg{opacity:.28;filter:grayscale(1)}.bd.off .bn{color:var(--dim)}
+.bd .bc{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.bd.on{border-color:var(--gold);box-shadow:0 0 12px #ffd75f33}
+.bd.master{grid-column:span 4;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px}.bd.master svg{margin:0;width:46px;height:46px;flex:none}
+.prac{display:block;margin:14px 0 0;font-size:14px;color:var(--dim)}
+select{display:block;width:100%;margin-top:6px;min-height:44px;font:16px "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:#0b0a24;border:1px solid var(--line);border-radius:10px;padding:0 10px}
+@media(max-width:600px){.cab{grid-template-columns:minmax(0,1fr)}.help .pc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>星屑シューター 極</h1>
+  <p class="sub">攻撃なし。7つの弾幕を、被弾ゼロで耐えきればクリア。1発でも当たれば最初から。弾のすれすれを通る「グレイズ」で稼げ。連続でかすめるほど音が駆け上がる。</p>
+  <div class="cab">
+    <div class="screen" id="screen"><canvas id="cv"></canvas></div>
+    <div class="panel">
+      <div class="share" id="share" hidden>
+        <div class="bhead"><span>結果をシェア</span></div>
+        <p class="stext" id="shareText"></p>
+        <div class="sbtns">
+          <a id="shX" class="sb x" target="_blank" rel="noopener">X</a>
+          <a id="shTh" class="sb th" target="_blank" rel="noopener">Threads</a>
+          <a id="shLine" class="sb line" target="_blank" rel="noopener">LINE</a>
+          <button id="shCopy" class="sb alt">コピー</button>
+        </div>
+      </div>
+      <div class="stat"><span>スコア</span><b id="score">0</b></div>
+      <div class="stat"><span>ハイスコア</span><b id="hi">0</b></div>
+      <div class="stat"><span>グレイズ</span><b id="graze">0</b></div>
+      <div class="stat"><span>最高到達</span><b id="best">—</b></div>
+      <div class="bhead"><span>バッジ</span><b id="bcount">0/8</b></div>
+      <div class="badges" id="badges"></div>
+      <label class="prac">練習モード（1つの弾幕だけ・スコア記録なし）
+        <select id="prac"></select>
+      </label>
+      <div class="btns">
+        <button id="startBtn">スタート</button>
+        <button id="pauseBtn" class="alt">一時停止</button>
+        <button id="soundBtn" class="alt">音：ON</button>
+      </div>
+      <ul class="help">
+        <li class="pc"><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</li>
+        <li class="pc"><kbd>Shift</kbd> 低速移動・当たり判定を表示</li>
+        <li class="pc"><kbd>P</kbd> / <kbd>Esc</kbd> 一時停止　<kbd>M</kbd> 音のON/OFF</li>
+        <li>スマホ：画面をなぞって移動（指を置くと低速表示）</li>
+      </ul>
+      <p class="note">当たり判定は自機の中心の白い点だけ。残機もボムもありません。</p>
+    </div>
+  </div>
+</div>
+<script>
+{
+const W=480,H=640,TAU=Math.PI*2,C={p:'#ff5fa2',c:'#5fe1ff',g:'#ffd75f'};
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),scr=document.getElementById('screen');
+const DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cx.scale(DPR,DPR);
+const $=id=>document.getElementById(id);
+const mv=(b,x,y)=>{b.x+=(x-b.x)*.05;b.y+=(y-b.y)*.05};
+
+// ===== 7つの弾幕（d はフレーム数、60で1秒） =====
+const SPELLS=[
+ {n:'針雨',d:1200,f(t,b){b.x=W/2+Math.sin(t/50)*100;
+   if(t%18===0)fan(b.x,b.y,5,.16,5.2,4,C.p);if(t%28===0)ring(b.x,b.y,26,t*.07,2.4,5,C.g)}},
+ {n:'双子渦',d:1500,f(t,b){mv(b,W/2,150);
+   if(t%3===0)for(let k=0;k<4;k++){shoot(b.x,b.y,t*.11+k*TAU/4,3.2,5,C.c);shoot(b.x,b.y,-t*.11+k*TAU/4+.4,3.2,5,C.p)}}},
+ {n:'檻',d:1500,f(t,b){mv(b,W/2,130);
+   if(t%22===0)ring(b.x,b.y,44,t*.013,2.6,5,C.g);if(t%9===0)fan(b.x,b.y,1,0,7,4,C.p)}},
+ {n:'流星豪雨',d:1500,f(t,b){b.x=W/2+Math.sin(t/40)*140;
+   if(t%2===0)shoot(Math.random()*W,-8,Math.PI/2+(Math.random()-.5)*.6,2+Math.random()*3.2,4,C.g);
+   if(t%40===0)fan(b.x,b.y,9,.11,4.6,5,C.c)}},
+ {n:'乱反射',d:1500,f(t,b){mv(b,W/2,120);
+   if(t%24===0)ring(b.x,b.y,28,Math.random()*TAU,3.6,5,C.c,{bn:1});if(t%60===30)fan(b.x,b.y,5,.2,4,5,C.p)}},
+ {n:'加速度',d:1500,f(t,b){b.x=W/2+Math.sin(t/70)*90;
+   if(t%30===0)ring(b.x,b.y,50,t*.05,.4,5,C.p,{ac:1.035,mx:6.5});
+   if(t%30===15)ring(b.x,b.y,50,t*.05+TAU/100,.4,4,C.c,{ac:1.03,mx:5.5})}},
+ {n:'星屑',d:2400,f(t,b){mv(b,W/2,140);
+   if(t%3===0)for(let k=0;k<5;k++)shoot(b.x,b.y,t*.09+k*TAU/5,2.8,5,C.g);
+   if(t%4===0)shoot(Math.random()*W,-8,Math.PI/2,2+Math.random()*2.5,4,C.c);
+   if(t%36===0)fan(b.x,b.y,7,.13,1,5,C.p,{ac:1.05,mx:7})}},
+];
+const sel=$('prac');
+sel.innerHTML='<option value="-1">本番（最初から通し）</option>'+SPELLS.map((s,i)=>`<option value="${i}">練習 ${i+1}. ${s.n}</option>`).join('');
+// ===== バッジ =====
+const BADGES=[
+ ['針の目を通す者','針雨'],['渦を読む者','双子渦'],['檻抜け','檻'],['流星の傘','流星豪雨'],
+ ['反射神経','乱反射'],['加速の先へ','加速度'],['星屑の生還者','星屑']];
+const MASTER='星屑の覇者';
+let owned=[];try{owned=JSON.parse(localStorage.getItem('hoshikuzu-goku-badges')||'[]')}catch(e){}
+let newBadge='',newBadgeT=0;
+function medal(i,on){
+  const col=i===7?'url(#rb)':[C.g,C.c,C.p][i%3],pts=[];
+  for(let k=0;k<10;k++){const r=k%2?7:14,a=-Math.PI/2+k*Math.PI/5;pts.push((24+Math.cos(a)*r).toFixed(1)+','+(24+Math.sin(a)*r).toFixed(1))}
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".5" stop-color="#ffd75f"/><stop offset="1" stop-color="#5fe1ff"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="#15133a" stroke="${col}" stroke-width="3"/><polygon points="${pts.join(' ')}" fill="${col}"/></svg>`;
+}
+function renderBadges(){
+  const all=[...BADGES.map(([n,s],i)=>({id:i,n,c:`「${s}」を避けきる`})),{id:7,n:MASTER,c:'本番を被弾ゼロで全クリア'}];
+  $('badges').innerHTML=all.map(b=>{const on=owned.includes(b.id);
+    return `<div class="bd ${on?'on':'off'}${b.id===7?' master':''}" title="${b.c}">${medal(b.id,on)}<div><span class="bn">${on?b.n:'？？？'}</span><span class="bc">${b.c}</span></div></div>`}).join('');
+  $('bcount').textContent=`${owned.length}/8`;
+}
+function award(id){
+  if(owned.includes(id))return;owned.push(id);
+  try{localStorage.setItem('hoshikuzu-goku-badges',JSON.stringify(owned))}catch(e){}
+  newBadge=id===7?MASTER:BADGES[id][0];newBadgeT=240;renderBadges();
+}
+renderBadges();
+let hi=0,best=-1;try{hi=+localStorage.getItem('hoshikuzu-goku-hi')||0;best=+(localStorage.getItem('hoshikuzu-goku-best')??-1)}catch(e){}
+let gcombo=0,gcT=-99,state='title',P,eb,parts,boss,score,graze,st,shake,breakT,msg,msgT,practice,deathInfo,tt=0;
+const stars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*2+.5}));
+const keys={};
+
+// ===== サウンド（Web Audio で全部その場で合成） =====
+const AU={ctx:null,on:true,timer:null,step:0,next:0,lastT:0,cT:0,k:0};
+try{AU.on=localStorage.getItem('hoshikuzu-sound')!=='off'}catch(e){}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function auInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return true}
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)();AU.ctx=c;
+    const comp=c.createDynamicsCompressor();comp.connect(c.destination);
+    AU.master=c.createGain();AU.master.gain.value=AU.on?1:0;AU.master.connect(comp);
+    AU.bgm=c.createGain();AU.bgm.gain.value=.13;AU.bgm.connect(AU.master);
+    AU.sfx=c.createGain();AU.sfx.gain.value=.55;AU.sfx.connect(AU.master);
+    // 残響（ホールっぽさ）
+    const len=c.sampleRate*2.6,ir=c.createBuffer(2,len,c.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+    AU.rev=c.createConvolver();AU.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.5;AU.rev.connect(rg);rg.connect(AU.master);
+    const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AU.noise=nb;
+    return true;
+  }catch(e){AU.ctx=null;return false}
+}
+function tone(type,f,t,dur,vol,dests,o={}){
+  const c=AU.ctx,os=c.createOscillator(),g=c.createGain();
+  os.type=type;os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+dur);if(o.det)os.detune.value=o.det;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  let n=os;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);n=fl}
+  n.connect(g);let out=g;if(o.pan&&c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=o.pan;g.connect(pn);out=pn}
+  for(const d of dests)out.connect(d);os.start(t);os.stop(t+dur+.05);
+}
+function noise(t,dur,vol,type,freq,dests,q=1){
+  const c=AU.ctx,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=AU.noise;f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f);f.connect(g);for(const d of dests)g.connect(d);src.start(t);src.stop(t+dur+.05);
+}
+// グレイズ：連続でかすめるほど音程が駆け上がる
+function sGraze(){
+  if(!AU.ctx)return;const t=AU.ctx.currentTime;
+  AU.k=t-AU.cT<.35?Math.min(AU.k+1,14):0;AU.cT=t;
+  if(t-AU.lastT<.045)return;AU.lastT=t;
+  const st=[0,2,4,7,9],m=72+st[AU.k%5]+12*Math.floor(AU.k/5),f=mtof(m),D=[AU.sfx,AU.rev];
+  tone('sine',f,t,.2,.085,D);tone('triangle',f*2,t,.1,.028,D);tone('sine',f*3.01,t,.06,.015,D);
+  noise(t,.03,.02,'highpass',9000,D);
+}
+function sStart(){const t=AU.ctx.currentTime;[62,69,74,81].forEach((m,i)=>tone('triangle',mtof(m),t+i*.07,.5,.12,[AU.sfx,AU.rev]));noise(t,.8,.15,'bandpass',1500,[AU.rev],.7)}
+function sBreak(){const t=AU.ctx.currentTime;[62,66,69,74,78,81,86].forEach((m,i)=>tone('triangle',mtof(m),t+i*.06,.7,.13,[AU.sfx,AU.rev]));noise(t,1.6,.2,'highpass',5000,[AU.sfx,AU.rev])}
+function sClear(){const t=AU.ctx.currentTime;[50,57,62,66,69,74].forEach(m=>{tone('sawtooth',mtof(m),t,3,.06,[AU.sfx,AU.rev],{a:.05,lp:2500,det:-6});tone('sawtooth',mtof(m),t,3,.06,[AU.sfx,AU.rev],{a:.05,lp:2500,det:6})});sBreak()}
+function sDeath(){const t=AU.ctx.currentTime;noise(t,1.4,.6,'lowpass',600,[AU.sfx,AU.rev]);tone('sawtooth',220,t,1,.2,[AU.sfx],{f2:35,lp:900})}
+
+// ===== BGM「星屑の夜想曲」：ゲームと同じ 3:15 ちょうど。7つの弾幕に1つずつ楽章が対応 =====
+//  0:00 前奏(1秒) / 0:01 I 針雨 / 0:22.5 II 双子渦 / 0:49 III 檻 / 1:15.5 IV 流星豪雨
+//  1:42 V 乱反射(転調) / 2:08.5 VI 加速度(だんだん速く) / 2:35 VII 星屑(フィナーレ) / 3:15 終止
+const CH={Dm:[38,[0,3,7]],Bb:[34,[0,4,7]],F:[41,[0,4,7]],C:[36,[0,4,7]],Am:[33,[0,3,7]],Gm:[31,[0,3,7]],A:[33,[0,4,7]]};
+const P1=['Dm','Bb','F','C'],P2=['Bb','C','Am','Dm'],PA=['Dm','Bb','F','C','Dm','Bb','C','Dm'];
+// テーマA（8小節）とテーマB（4小節）：[16分の位置, 音, 長さ]
+const THA=[
+ [[0,74,6],[6,76,2],[8,77,4],[12,81,4]],[[0,79,6],[6,77,2],[8,74,8]],
+ [[0,72,4],[4,77,4],[8,81,6],[14,79,2]],[[0,76,8],[8,72,4],[12,76,4]],
+ [[0,74,6],[6,76,2],[8,77,4],[12,81,4]],[[0,82,6],[6,81,2],[8,79,4],[12,77,4]],
+ [[0,76,4],[4,79,4],[8,84,4],[12,82,4]],[[0,81,12]]];
+const THB=[
+ [[0,77,2],[2,74,2],[4,77,2],[6,82,4],[10,81,2],[12,79,4]],[[0,76,2],[2,72,2],[4,76,2],[6,79,4],[10,81,2],[12,82,4]],
+ [[0,81,4],[4,76,2],[6,81,2],[8,84,8]],[[0,86,6],[6,84,2],[8,81,8]]];
+const SECS=[[12,21.5,P1],[16,26.5,PA],[16,26.5,['Gm','Dm','Bb','A']],[20,26.5,P2],
+  [20,26.5,[...PA,...PA,...P2],2],[20,26.5,P1,0,true],[30,40,[...PA,...PA,...P2,...P2,'Dm','Bb','C','Dm','Bb','C']]];
+const SONG=[],SEC_START=[];
+SECS.forEach(([n,dur,prog,tr=0,accel],k)=>{
+  SEC_START.push(SONG.length);let lens=Array(n).fill(dur/n);
+  if(accel){let lo=.5,hi=1;const sum=r=>{let a=0,L=1.6;for(let i=0;i<n;i++){a+=L;L*=r}return a};
+    for(let j=0;j<60;j++){const m=(lo+hi)/2;if(sum(m)>dur)hi=m;else lo=m}
+    lens=[];let L=1.6;for(let i=0;i<n;i++){lens.push(L);L*=lo}}
+  for(let i=0;i<n;i++){const[r,iv]=CH[prog[i%prog.length]];SONG.push({k,i,n,len:lens[i],r:r+tr,iv,tr})}
+});
+function swell(t,dur,vol){const c=AU.ctx,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=AU.noise;src.loop=true;f.type='bandpass';f.frequency.setValueAtTime(800,t);f.frequency.exponentialRampToValueAtTime(6000,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur);src.connect(f);f.connect(g);g.connect(AU.bgm);g.connect(AU.rev);src.start(t);src.stop(t+dur)}
+function bgmStep(b,s,t,dt){
+  const B=[AU.bgm],BR=[AU.bgm,AU.rev],L=dt*16,{k,i,n,r,iv,tr}=b,last=i===n-1,fill=last&&s>=8;
+  const PAD=(v,lp)=>{if(s===0)for(const x of[...iv,12]){const f=mtof(r+24+x),a=Math.min(.4,L*.2);tone('sawtooth',f,t,L*1.03,v,BR,{a,lp,det:-8});tone('sawtooth',f,t,L*1.03,v,BR,{a,lp,det:8})}};
+  const CHOIR=v=>{if(s===0)for(const x of iv){tone('sine',mtof(r+48+x),t,L*1.03,v,BR,{a:.3});tone('triangle',mtof(r+60+x),t,L*1.03,v*.4,BR,{a:.3})}};
+  const KICK=(v=.55)=>tone('sine',150,t,.26,v,B,{f2:40});
+  const SN=(v=.28)=>noise(t,.16,v,'bandpass',1800,BR);
+  const HAT=(v=.07)=>noise(t,.03,v,'highpass',7500,B);
+  const CRASH=()=>{if(s===0)noise(t,1.8,.22,'highpass',5000,BR)};
+  const BASS=(m,d,v=.14,lp=500)=>tone('sawtooth',mtof(m),t,d,v,B,{lp});
+  const ARP=(v,oct=48,pan=0)=>{const tn=[...iv,12,iv[1]+12],ap=[0,1,2,3,2,1,2,4];tone('triangle',mtof(r+oct+tn[ap[s%8]]),t,dt*1.2,v,BR,{pan})};
+  const STAB=(v=.04)=>{for(const x of iv)tone('sawtooth',mtof(r+36+x),t,dt*3,v,BR,{lp:2400})};
+  const TIMP=v=>{tone('sine',mtof(r+12),t,.5,v,BR,{f2:mtof(r+12)*.92});noise(t,.2,v*.5,'lowpass',300,B)};
+  const MELO=(tab,bi,v,o={})=>{for(const[p,m,len]of tab[bi])if(p===s){const mm=m+tr+(o.up||0),d=dt*len;
+    tone('sawtooth',mtof(mm),t,d,v,BR,{a:.02,lp:3200,det:-7});tone('sawtooth',mtof(mm),t,d,v,BR,{a:.02,lp:3200,det:7});
+    tone('square',mtof(mm-12),t,d,v*.4,BR,{a:.02,lp:1600});
+    if(o.oct)tone('triangle',mtof(mm+12),t,d,v*.6,BR,{a:.02});
+    if(o.echo)tone('triangle',mtof(mm+12),t+dt*3,d,v*.35,[AU.rev],{pan:.7})}};
+  const BELL=(tab,bi,v)=>{for(const[p,m,len]of tab[bi])if(p===s){tone('sine',mtof(m+12+tr),t,dt*len+.8,v,BR);tone('sine',mtof(m+24+tr)*1.002,t,.4,v*.3,BR)}};
+  const ROLL=(base)=>noise(t,.1,base+(s-8)*.03,'bandpass',1800,BR);
+  const FAST=(stab)=>{BASS(r+(s%2?24:12),dt*.9,.12,650);if(s%4===0)KICK();if(fill)ROLL(.1);else if(s===4||s===12)SN();HAT(s%2?.09:.05);if(stab&&(s===0||s===6||s===10))STAB(stab)};
+  switch(k){
+  case 0: // I 針雨：静かな序章。後半でベルがテーマを予告
+    PAD(.045,900+i*90);if(s%2===0)ARP(.03,48,s%4?-.5:.5);if(i>=4)BELL(THA,(i-4)%4,.05);
+    if(i>=8&&s===0)KICK(.35);if(last){if(s===0)swell(t,L,.14);if(fill)ROLL(.06)}break;
+  case 1: // II 双子渦：テーマA登場（ハーフタイム）
+    PAD(.04,1300);if(s%2===0)BASS(r+12,dt*1.8);if(s===0||(i%2&&s===10))KICK();
+    if(fill)ROLL(.1);else if(s===8)SN();if(s%4===2)HAT();if(s%2===0)ARP(.028);
+    MELO(THA,i%8,.05,{oct:i>=8});if(i===0||i===8)CRASH();break;
+  case 2: // III 檻：暗い行進曲。弦の刻みとティンパニ
+    PAD(.04,1000);if(s===0)BASS(r+12,L,.15,300);
+    if(s%2===0){const tn=[...iv,12];tone('sawtooth',mtof(r+36+tn[(s/2)%4]),t,dt*1.1,.035,BR,{lp:2000,pan:s%4?-.4:.4})}
+    if(s===0||s===8)KICK();if(i%4===3&&s===0)TIMP(.35);if(i===0)CRASH();
+    if(last)noise(t,.1,.06+s*.015,'bandpass',1800,BR);else{if(s===4||s===12)SN(.25);if(s===14||s===15)SN(.08)}
+    if(i>=12&&s===0)swell(t,L,.04*(i-11));break;
+  case 3: // IV 流星豪雨：一気にハイテンポ。テーマB
+    PAD(.03,2000);FAST(.04);ARP(.028,s%2?60:48);if(i>=4)MELO(THB,i%4,.055,{oct:i>=12});
+    if(i===0||i===4||i===12)CRASH();break;
+  case 4: // V 乱反射：全音上に転調。左右に跳ねるアルペジオとエコー
+    PAD(.03,2000);FAST(.03);ARP(.028,s%2?60:48,s%2?.8:-.8);
+    if(i<16)MELO(THA,i%8,.055,{echo:true,oct:i>=8});else MELO(THB,i%4,.055,{oct:true});
+    if(i===0||i===8||i===16)CRASH();break;
+  case 5: // VI 加速度：静寂から、小節ごとにテンポが上がっていく
+    if(i<4){PAD(.05,1200);if(s%2===0)ARP(.03);BELL(THA,i,.045);break}
+    PAD(.035,1400+i*60);if(s%2===0)BASS(r+12,dt*1.8,.13);if(s%4===0)KICK();if(s%2===1||i>=12)HAT();
+    ARP(.03,i>=12&&s%2?60:48);if(i>=12)MELO(THA,(i-12)%4,.05,{oct:i>=16});if(i===4||i===12)CRASH();
+    if(last)noise(t,.1,.08+s*.02,'bandpass',1800,BR);else if(i>=16){if(s%2===0)SN(.18)}else if(i>=12&&(s===4||s===12))SN();
+    if(i>=16&&s===0)swell(t,L,.06*(i-15));break;
+  case 6: // VII 星屑：フィナーレ。テーマA→B→Aを最大編成で
+    PAD(.03,2200);CHOIR(.02);
+    if(i<28){FAST(.035);ARP(.025,s%2?60:48);
+      if(i<16)MELO(THA,i%8,.05,{oct:true});else if(i<24)MELO(THB,i%4,.05,{oct:true});else MELO(THA,i-20,.045,{oct:true,up:12});
+      if(i%8===0)CRASH()}
+    else{if(s===0)KICK(.6);TIMP(.08+s*.012+(i-28)*.1);if(i===29||s%2===0)noise(t,.1,.06+s*.012+(i-28)*.08,'bandpass',1800,BR);if(i===28&&s===0)swell(t,L*2,.2)}
+    break;
+  }
+}
+// 3:15 ちょうどに鳴る最後の和音
+function finale(t){
+  const D=[AU.bgm,AU.rev];
+  for(const x of[0,3,7,12]){const f=mtof(38+24+x);tone('sawtooth',f,t,4,.06,D,{a:.02,lp:2600,det:-8});tone('sawtooth',f,t,4,.06,D,{a:.02,lp:2600,det:8});tone('sawtooth',mtof(38+36+x),t,2.2,.05,D,{lp:2400})}
+  tone('sine',mtof(38),t,3.5,.35,D);tone('sine',150,t,.4,.7,D,{f2:40});noise(t,3,.3,'highpass',4500,D);
+}
+function bgmTick(){
+  if(!AU.ctx||AU.ctx.state!=='running')return;
+  while(AU.next<AU.ctx.currentTime+.15){
+    if(AU.bar>=SONG.length){finale(AU.next);clearInterval(AU.timer);AU.timer=null;return}
+    const b=SONG[AU.bar],dt=b.len/16;bgmStep(b,AU.step,AU.next,dt);AU.next+=dt;
+    if(++AU.step===16){AU.step=0;AU.bar++}
+  }
+}
+function bgmStart(k=0){
+  if(!AU.ctx)return;const now=AU.ctx.currentTime,g=AU.bgm.gain;
+  g.cancelScheduledValues(now);g.setValueAtTime(.13,now);
+  AU.bar=SEC_START[k];AU.step=0;AU.next=now+1;swell(now,1,.15);
+  clearInterval(AU.timer);AU.timer=setInterval(bgmTick,25);
+}
+function bgmStop(){clearInterval(AU.timer);AU.timer=null;if(!AU.ctx)return;const g=AU.bgm.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.5)}
+function auPause(p){if(!AU.ctx)return;if(p)AU.ctx.suspend();else AU.ctx.resume()}
+function setSound(on){AU.on=on;if(AU.master)AU.master.gain.value=on?1:0;try{localStorage.setItem('hoshikuzu-sound',on?'on':'off')}catch(e){}$('soundBtn').textContent=on?'音：ON':'音：OFF'}
+
+function reset(ph=0){
+  P={x:W/2,y:H-80,r:2.5};eb=[];parts=[];
+  boss={x:W/2,y:-60,ph,t:0,enter:true};
+  score=0;graze=0;gcombo=0;gcT=-99;st=0;shake=0;breakT=0;msg='';msgT=0;deathInfo='';
+}
+reset();
+function start(){const v=+sel.value;practice=v>=0;newBadge='';newBadgeT=0;reset(practice?v:0);state='play';if(auInit()){bgmStart(practice?v:0);sStart()}say(practice?'練習モード':'WARNING!!')}
+function say(t){msg=t;msgT=120}
+
+// ===== 弾 =====
+function shoot(x,y,a,sp,r,col,o){eb.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,col,g:0,ac:o&&o.ac,mx:o&&o.mx,bn:o?o.bn||0:0})}
+const aim=(x,y)=>Math.atan2(P.y-y,P.x-x);
+function fan(x,y,n,spread,sp,r,col,o){const b=aim(x,y);for(let i=0;i<n;i++)shoot(x,y,b+(i-(n-1)/2)*spread,sp,r,col,o)}
+function ring(x,y,n,off,sp,r,col,o){for(let i=0;i<n;i++)shoot(x,y,off+i*TAU/n,sp,r,col,o)}
+function burst(x,y,col,n=14,s=3){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=Math.random()*s;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:30+Math.random()*20,col})}}
+function clearBullets(){for(const b of eb){parts.push({x:b.x,y:b.y,vx:0,vy:-1,l:20,col:b.col});score+=10}eb=[]}
+
+// ===== ボス（攻撃できない。時間切れまで耐える） =====
+function updBoss(){
+  const b=boss;b.t++;
+  if(b.enter){b.y+=(140-b.y)*.06;if(b.t>=60){b.enter=false;b.t=0;say(`${b.ph+1}. ${SPELLS[b.ph].n}`)}return}
+  if(breakT>0){breakT--;if(breakT===0){b.t=0;say(`${b.ph+1}. ${SPELLS[b.ph].n}`)}return}
+  SPELLS[b.ph].f(b.t,b);
+  if(b.t>=SPELLS[b.ph].d){
+    burst(b.x,b.y,C.g,40,6);clearBullets();score+=3000;shake=16;reach(b.ph);award(b.ph);
+    if(practice){state='clear';makeShare();if(AU.ctx){sClear();bgmStop()}}
+    else if(b.ph<SPELLS.length-1){b.ph++;breakT=90;say('耐えきった！ +3000');if(AU.ctx)sBreak()}
+    else{score+=50000;award(7);state='clear';saveHi();makeShare();if(AU.ctx)sBreak()}
+  }
+}
+function reach(ph){if(practice)return;if(ph>best){best=ph;try{localStorage.setItem('hoshikuzu-goku-best',best)}catch(e){}}}
+function die(){
+  burst(P.x,P.y,C.p,60,5);shake=22;state='over';if(AU.ctx){sDeath();bgmStop()}
+  const b=boss,left=b.enter?'':`・残り${Math.ceil((SPELLS[b.ph].d-b.t)/60)}秒`;
+  deathInfo=`${b.ph+1}/7「${SPELLS[b.ph].n}」${breakT?'の直後':left}で被弾`;
+  saveHi();makeShare();
+}
+
+// ===== SNSシェア =====
+const SHARE_URL=location.origin+location.pathname.replace(/index\.html$/,''),TAG='#星屑シューター極';
+let shareBody='';
+function makeShare(){
+  const sp=SPELLS[boss.ph].n,n=(score).toLocaleString(),tail=`スコア ${n} / グレイズ ${graze} / バッジ ${owned.length}/8`;
+  let head;
+  if(practice)head=state==='clear'?`練習「${sp}」を避けきった！`:`練習「${sp}」で被弾…`;
+  else if(state==='clear')head='星屑シューター 極を被弾ゼロで全クリアした！！（上位0.1%）';
+  else head=`星屑シューター 極、${boss.ph+1}/7「${sp}」で被弾…`;
+  shareBody=`${head}\n${tail}\n${practice||state!=='clear'?'攻撃なし・残機なしの避けゲー。あなたは何面まで行ける？\n':''}${TAG}`;
+  const full=shareBody+'\n'+SHARE_URL,e=encodeURIComponent;
+  $('shareText').textContent=shareBody;
+  $('shX').href=`https://x.com/intent/post?text=${e(shareBody)}&url=${e(SHARE_URL)}`;
+  $('shTh').href=`https://www.threads.net/intent/post?text=${e(full)}`;
+  $('shLine').href=`https://line.me/R/share?text=${e(full)}`;
+  $('shCopy').textContent='コピー';$('share').hidden=false;
+}
+function saveHi(){if(!practice&&score>hi){hi=score;try{localStorage.setItem('hoshikuzu-goku-hi',hi)}catch(e){}}}
+
+// ===== 1フレームの更新 =====
+let touch=null;
+function update(){
+  tt++;
+  for(const s of stars){s.y+=s.z*.8;if(s.y>H){s.y=0;s.x=Math.random()*W}}
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy*=.95;p.l--}
+  parts=parts.filter(p=>p.l>0);
+  if(shake>0)shake--;if(msgT>0)msgT--;if(newBadgeT>0&&state==='play')newBadgeT--;
+  if(state!=='play')return;
+  st++;score++;
+  const slow=keys.ShiftLeft||keys.ShiftRight,sp=slow?1.8:4.6;
+  let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
+  let dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+  if(dx&&dy){dx*=.7071;dy*=.7071}
+  P.x=Math.max(8,Math.min(W-8,P.x+dx*sp));P.y=Math.max(10,Math.min(H-10,P.y+dy*sp));
+  updBoss();
+  if(state!=='play')return;
+  let hit=false;
+  eb=eb.filter(b=>{
+    if(b.ac){const v=Math.hypot(b.vx,b.vy);if(v<b.mx){b.vx*=b.ac;b.vy*=b.ac}}
+    b.x+=b.vx;b.y+=b.vy;
+    if(b.bn>0&&(b.x<0||b.x>W)){b.vx=-b.vx;b.x=b.x<0?-b.x:2*W-b.x;b.bn--}
+    if(b.x<-20||b.x>W+20||b.y<-30||b.y>H+20)return false;
+    const d=Math.hypot(b.x-P.x,b.y-P.y);
+    if(!b.g&&d<b.r+P.r+14){b.g=1;graze++;gcombo=st-gcT<20?gcombo+1:1;gcT=st;score+=10+Math.min(gcombo,50);sGraze();parts.push({x:P.x,y:P.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,l:14,col:'#fff'})}
+    if(d<b.r*.75+P.r)hit=true;
+    return true;
+  });
+  if(hit)die();
+}
+
+// ===== 描画 =====
+function glow(x,y,r,col){
+  cx.fillStyle=col;cx.globalAlpha=.28;cx.beginPath();cx.arc(x,y,r*1.9,0,TAU);cx.fill();
+  cx.globalAlpha=1;cx.beginPath();cx.arc(x,y,r,0,TAU);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r*.55,0,TAU);cx.fill();
+}
+function drawShip(){
+  const{x,y}=P;
+  cx.fillStyle='#5fe1ff44';cx.beginPath();cx.ellipse(x,y+16,6,10+Math.random()*4,0,0,TAU);cx.fill();
+  cx.fillStyle='#8a7dff';cx.beginPath();cx.moveTo(x,y-16);cx.lineTo(x+13,y+10);cx.lineTo(x+4,y+6);cx.lineTo(x,y+12);cx.lineTo(x-4,y+6);cx.lineTo(x-13,y+10);cx.closePath();cx.fill();
+  cx.fillStyle='#ecebff';cx.beginPath();cx.moveTo(x,y-16);cx.lineTo(x+4,y+4);cx.lineTo(x-4,y+4);cx.closePath();cx.fill();
+  if(keys.ShiftLeft||keys.ShiftRight||touch){cx.strokeStyle=C.p;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,P.r+3,0,TAU);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,P.r,0,TAU);cx.fill()}
+}
+function drawBoss(){
+  const b=boss,t=tt*.02;
+  cx.save();cx.translate(b.x,b.y);
+  for(let k=0;k<2;k++){cx.rotate(k?-t*2:t);cx.strokeStyle=k?'#5fe1ff88':'#ffd75f88';cx.lineWidth=2;cx.beginPath();
+    for(let i=0;i<=10;i++){const r=i%2?22:48+k*8,a=i*TAU/10;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.stroke()}
+  cx.restore();glow(b.x,b.y,18,C.g);
+}
+function draw(){
+  cx.save();
+  if(shake)cx.translate((Math.random()-.5)*shake*.6,(Math.random()-.5)*shake*.6);
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#120d3a');g.addColorStop(1,'#05041a');
+  cx.fillStyle=g;cx.fillRect(-10,-10,W+20,H+20);
+  for(const s of stars){cx.fillStyle=s.z>1.8?'#ffffffcc':'#a9a6d688';cx.fillRect(s.x,s.y,s.z,s.z)}
+  if(state!=='title'){
+    drawBoss();
+    if(state==='play'){drawShip();if(gcombo>=5&&st-gcT<40){cx.globalAlpha=1-(st-gcT)/40;cx.font='16px DotGothic16,monospace';cx.textAlign='center';cx.fillStyle=C.g;cx.fillText(`GRAZE ×${gcombo}`,P.x,P.y-28);cx.globalAlpha=1}}
+    cx.globalCompositeOperation='lighter';
+    for(const p of parts){cx.globalAlpha=Math.min(1,p.l/20);cx.fillStyle=p.col;cx.fillRect(p.x-1.5,p.y-1.5,3,3)}
+    cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+    for(const b of eb)glow(b.x,b.y,b.r,b.col);
+  }
+  cx.restore();
+  // 残り時間バー
+  if(state!=='title'&&!boss.enter){
+    const sp=SPELLS[boss.ph],left=breakT?sp.d:Math.max(0,sp.d-boss.t);
+    cx.fillStyle='#ffffff22';cx.fillRect(16,14,W-32,6);
+    cx.fillStyle=C.c;cx.fillRect(16,14,(W-32)*left/sp.d,6);
+    cx.font='14px DotGothic16,monospace';cx.fillStyle='#ecebff';cx.textAlign='left';
+    cx.fillText(`${boss.ph+1}/7 ${sp.n}${practice?'（練習）':''}`,16,38);
+    cx.textAlign='right';cx.fillText(`残り ${Math.ceil(left/60)}秒`,W-16,38);
+  }
+  cx.textAlign='center';
+  if(msgT>0&&state==='play'){cx.globalAlpha=Math.min(1,msgT/30);cx.font='26px DotGothic16,monospace';cx.fillStyle=C.g;cx.fillText(msg,W/2,H*.42);cx.globalAlpha=1}
+  if(newBadgeT>0&&state==='play'){cx.globalAlpha=Math.min(1,newBadgeT/30);cx.font='18px DotGothic16,monospace';cx.fillStyle=C.c;cx.fillText(`バッジ獲得「${newBadge}」`,W/2,H*.49);cx.globalAlpha=1}
+  const big=(t,c,y)=>{cx.font='40px DotGothic16,monospace';cx.fillStyle=c;cx.fillText(t,W/2,y)};
+  const small=(t,y)=>{cx.font='17px DotGothic16,monospace';cx.fillStyle='#ecebff';cx.fillText(t,W/2,y)};
+  if(state==='title'){big('星屑シューター 極',C.g,H*.36);small('攻撃不可・残機なし・7つの弾幕',H*.46);small('Enter / Z / タップでスタート',H*.53);
+    cx.globalCompositeOperation='lighter';for(let i=0;i<24;i++){const a=i*TAU/24+tt*.01;glow(W/2+Math.cos(a)*170,H*.44+Math.sin(a)*170,4,i%2?C.p:C.c)}cx.globalCompositeOperation='source-over'}
+  if(state==='pause'){cx.fillStyle='#05041aaa';cx.fillRect(0,0,W,H);big('PAUSE',C.c,H*.45);small('P / Esc / タップで再開',H*.53)}
+  if(state==='over'){cx.fillStyle='#05041acc';cx.fillRect(0,0,W,H);big('GAME OVER',C.p,H*.38);small(deathInfo,H*.46);small(`スコア ${score}　グレイズ ${graze}`,H*.52);small('Enter / タップでもう一度',H*.6);small('結果はパネルのボタンからSNSにシェアできます',H*.66)}
+  if(state==='clear'){cx.fillStyle='#05041acc';cx.fillRect(0,0,W,H);big(practice?'練習クリア！':'ALL CLEAR!!',C.g,H*.38);small(practice?`「${SPELLS[boss.ph].n}」を避けきった`:'あなたは上位0.1%です',H*.46);if(newBadge){cx.font='20px DotGothic16,monospace';cx.fillStyle=C.c;cx.fillText(`バッジ獲得「${newBadge}」`,W/2,H*.68)}small(`スコア ${score}　グレイズ ${graze}`,H*.52);small('Enter / タップでもう一度',H*.6)}
+}
+let lastHud='';
+function hud(){
+  const s=`${score}|${hi}|${graze}|${best}|${state}`;if(s===lastHud)return;lastHud=s;
+  $('score').textContent=score.toLocaleString();$('hi').textContent=Math.max(hi,practice?0:score).toLocaleString();
+  $('graze').textContent=graze;$('best').textContent=best<0?'—':best>=SPELLS.length-1?'全クリア':`${best+1}/7 突破`;
+  $('pauseBtn').textContent=state==='pause'?'再開':'一時停止';
+}
+
+// ===== ループ（60fps固定） =====
+let acc=0,prev=performance.now();
+function loop(now){
+  acc+=Math.min(100,now-prev);prev=now;
+  while(acc>=1000/60){update();acc-=1000/60}
+  draw();hud();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ===== 入力 =====
+function act(){if(state==='title'||state==='over'||state==='clear')start();else if(state==='pause'){state='play';auPause(false)}}
+function togglePause(){if(state==='play'){state='pause';auPause(true)}else if(state==='pause'){state='play';auPause(false)}}
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  keys[e.code]=true;
+  if(e.repeat)return;
+  if(e.code==='Enter'||e.code==='KeyZ'||e.code==='Space')act();
+  if(e.code==='KeyP'||e.code==='Escape')togglePause();
+  if(e.code==='KeyM')setSound(!AU.on);
+});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play'){state='pause';auPause(true)}});
+const toGame=t=>{const r=cv.getBoundingClientRect();return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height}};
+scr.addEventListener('pointerdown',e=>{
+  if(state!=='play'){act();return}
+  scr.setPointerCapture(e.pointerId);const p=toGame(e);touch={sx:p.x,sy:p.y,px:P.x,py:P.y};
+});
+scr.addEventListener('pointermove',e=>{
+  if(!touch||state!=='play')return;const p=toGame(e);
+  P.x=Math.max(8,Math.min(W-8,touch.px+(p.x-touch.sx)*1.2));P.y=Math.max(10,Math.min(H-10,touch.py+(p.y-touch.sy)*1.2));
+});
+const endTouch=()=>{touch=null};
+scr.addEventListener('pointerup',endTouch);scr.addEventListener('pointercancel',endTouch);
+sel.addEventListener('change',()=>sel.blur());
+$('startBtn').addEventListener('click',e=>{e.currentTarget.blur();start()});
+$('pauseBtn').addEventListener('click',e=>{e.currentTarget.blur();togglePause()});
+$('shCopy').addEventListener('click',async e=>{const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(shareBody+'\n'+SHARE_URL);b.textContent='コピー済み'}
+  catch(err){b.textContent='上の文を長押し';const r=document.createRange();r.selectNodeContents($('shareText'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}});
+$('soundBtn').addEventListener('click',e=>{e.currentTarget.blur();auInit();setSound(!AU.on)});
+setSound(AU.on);
+}
+</script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
