@@ -3,7 +3,7 @@
 const VERSION = 'v1';
 const CACHE = 'hoshikuzu-' + VERSION;
 const APP = ['./', 'index.html', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
+  'icon-180.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
