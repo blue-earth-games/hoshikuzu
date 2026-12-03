@@ -68,13 +68,13 @@ select{display:block;width:100%;margin-top:6px;min-height:44px;font:16px "Zen Ka
 </head>
 <body>
 <div class="wrap">
-  <h1>星屑シューター 極</h1>
-  <p class="sub">攻撃なし。7つの弾幕を、被弾ゼロで耐えきればクリア。1発でも当たれば最初から。弾のすれすれを通る「グレイズ」で稼げ。連続でかすめるほど音が駆け上がる。</p>
+  <h1 data-i18n="title">星屑シューター 極</h1>
+  <p class="sub" data-i18n="sub">攻撃なし。7つの弾幕を、被弾ゼロで耐えきればクリア。1発でも当たれば最初から。弾のすれすれを通る「グレイズ」で稼げ。連続でかすめるほど音が駆け上がる。</p>
   <div class="cab">
     <div class="screen" id="screen"><canvas id="cv"></canvas></div>
     <div class="panel">
       <div class="share" id="share" hidden>
-        <div class="bhead"><span>結果をシェア</span></div>
+        <div class="bhead"><span data-i18n="shareHead">結果をシェア</span></div>
         <p class="stext" id="shareText"></p>
         <div class="sbtns">
           <a id="shX" class="sb x" target="_blank" rel="noopener">X</a>
@@ -83,27 +83,28 @@ select{display:block;width:100%;margin-top:6px;min-height:44px;font:16px "Zen Ka
           <button id="shCopy" class="sb alt">コピー</button>
         </div>
       </div>
-      <div class="stat"><span>スコア</span><b id="score">0</b></div>
-      <div class="stat"><span>ハイスコア</span><b id="hi">0</b></div>
-      <div class="stat"><span>グレイズ</span><b id="graze">0</b></div>
-      <div class="stat"><span>最高到達</span><b id="best">—</b></div>
-      <div class="bhead"><span>バッジ</span><b id="bcount">0/8</b></div>
+      <div class="stat"><span data-i18n="score">スコア</span><b id="score">0</b></div>
+      <div class="stat"><span data-i18n="hi">ハイスコア</span><b id="hi">0</b></div>
+      <div class="stat"><span data-i18n="graze">グレイズ</span><b id="graze">0</b></div>
+      <div class="stat"><span data-i18n="best">最高到達</span><b id="best">—</b></div>
+      <div class="bhead"><span data-i18n="badges">バッジ</span><b id="bcount">0/8</b></div>
       <div class="badges" id="badges"></div>
-      <label class="prac">練習モード（1つの弾幕だけ・スコア記録なし）
+      <label class="prac"><span data-i18n="prac">練習モード（1つの弾幕だけ・スコア記録なし）</span>
         <select id="prac"></select>
       </label>
       <div class="btns">
-        <button id="startBtn">スタート</button>
+        <button id="startBtn" data-i18n="start">スタート</button>
         <button id="pauseBtn" class="alt">一時停止</button>
         <button id="soundBtn" class="alt">音：ON</button>
+        <button id="langBtn" class="alt" type="button">EN</button>
       </div>
       <ul class="help">
-        <li class="pc"><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</li>
-        <li class="pc"><kbd>Shift</kbd> 低速移動・当たり判定を表示</li>
-        <li class="pc"><kbd>P</kbd> / <kbd>Esc</kbd> 一時停止　<kbd>M</kbd> 音のON/OFF</li>
-        <li>スマホ：画面をなぞって移動（指を置くと低速表示）</li>
+        <li class="pc" data-i18n-html="help1"><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</li>
+        <li class="pc" data-i18n-html="help2"><kbd>Shift</kbd> 低速移動・当たり判定を表示</li>
+        <li class="pc" data-i18n-html="help3"><kbd>P</kbd> / <kbd>Esc</kbd> 一時停止　<kbd>M</kbd> 音のON/OFF</li>
+        <li data-i18n-html="help4">スマホ：画面をなぞって移動（指を置くと低速表示）</li>
       </ul>
-      <p class="note">当たり判定は自機の中心の白い点だけ。残機もボムもありません。</p>
+      <p class="note" data-i18n="note">当たり判定は自機の中心の白い点だけ。残機もボムもありません。</p>
     </div>
   </div>
 </div>
@@ -114,6 +115,47 @@ const cv=document.getElementById('cv'),cx=cv.getContext('2d'),scr=document.getEl
 const DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cx.scale(DPR,DPR);
 const $=id=>document.getElementById(id);
 const mv=(b,x,y)=>{b.x+=(x-b.x)*.05;b.y+=(y-b.y)*.05};
+
+// ===== 言語：サイトと共通の設定（beg-lang）を使う。#en / #ja でも切り替え可 =====
+let lang='ja';try{lang=localStorage.getItem('beg-lang')||(/^ja/i.test(navigator.language||'ja')?'ja':'en')}catch(e){}
+if(location.hash==='#en'||location.hash==='#ja')lang=location.hash.slice(1);
+const EN_SPELLS=['Needle Rain','Twin Vortex','The Cage','Meteor Storm','Ricochet','Acceleration','Stardust'];
+const EN_BADGES=['Needle Threader','Vortex Reader','Cage Breaker','Meteor Umbrella','Quick Reflexes','Beyond Acceleration','Stardust Survivor','Master of Stardust'];
+const TX={
+ ja:{docTitle:'星屑シューター 極',title:'星屑シューター 極',bigTitle:'星屑シューター 極',
+  sub:'攻撃なし。7つの弾幕を、被弾ゼロで耐えきればクリア。1発でも当たれば最初から。弾のすれすれを通る「グレイズ」で稼げ。連続でかすめるほど音が駆け上がる。',
+  shareHead:'結果をシェア',score:'スコア',hi:'ハイスコア',graze:'グレイズ',best:'最高到達',badges:'バッジ',prac:'練習モード（1つの弾幕だけ・スコア記録なし）',start:'スタート',
+  help1:'<kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動',help2:'<kbd>Shift</kbd> 低速移動・当たり判定を表示',help3:'<kbd>P</kbd> / <kbd>Esc</kbd> 一時停止　<kbd>M</kbd> 音のON/OFF',help4:'スマホ：画面をなぞって移動（指を置くと低速表示）',
+  note:'当たり判定は自機の中心の白い点だけ。残機もボムもありません。',
+  optMain:'本番（最初から通し）',optPrac:(i,n)=>'練習 '+(i+1)+'. '+n,badgeCond:s=>'「'+s+'」を避けきる',masterCond:'本番を被弾ゼロで全クリア',unknown:'？？？',
+  sound:on=>on?'音：ON':'音：OFF',sayPrac:'練習モード',sayBreak:'耐えきった！ +3000',
+  death:(ph,n,mode,s)=>ph+'/7「'+n+'」'+(mode==='after'?'の直後':mode==='left'?'・残り'+s+'秒':'')+'で被弾',
+  tag:'#星屑シューター極',shareTail:(n,g,b)=>'スコア '+n+' / グレイズ '+g+' / バッジ '+b+'/8',
+  sharePracClear:sp=>'練習「'+sp+'」を避けきった！',sharePracOver:sp=>'練習「'+sp+'」で被弾…',shareClear:'星屑シューター 極を被弾ゼロで全クリアした！！（上位0.1%）',
+  shareOver:(ph,sp)=>'星屑シューター 極、'+ph+'/7「'+sp+'」で被弾…',shareInvite:'攻撃なし・残機なしの避けゲー。あなたは何面まで行ける？\n',
+  copy:'コピー',copied:'コピー済み',hold:'上の文を長押し',hudPrac:'（練習）',remain:s=>'残り '+s+'秒',gotBadge:n=>'バッジ獲得「'+n+'」',
+  tSub:'攻撃不可・残機なし・7つの弾幕',tStart:'Enter / Z / タップでスタート',pResume:'P / Esc / タップで再開',overScore:(s,g)=>'スコア '+s+'　グレイズ '+g,
+  retry:'Enter / タップでもう一度',shareHint:'結果はパネルのボタンからSNSにシェアできます',pracClear:'練習クリア！',allClear:'ALL CLEAR!!',pracDone:n=>'「'+n+'」を避けきった',top:'あなたは上位0.1%です',
+  bestAll:'全クリア',bestN:n=>n+'/7 突破',resume:'再開',pause:'一時停止',langBtn:'EN',langLabel:'Switch to English'},
+ en:{docTitle:'Hoshikuzu Shooter: Kiwami',title:'Hoshikuzu Shooter: Kiwami',bigTitle:'Hoshikuzu Shooter',
+  sub:'No shots. Survive all seven barrages without a single hit — one hit sends you back to the start. Score by grazing past bullets; chain your grazes and the sound climbs higher.',
+  shareHead:'Share your result',score:'Score',hi:'High score',graze:'Graze',best:'Best',badges:'Badges',prac:'Practice (one barrage only, scores not saved)',start:'Start',
+  help1:'<kbd>←↑↓→</kbd> / <kbd>WASD</kbd> Move',help2:'<kbd>Shift</kbd> Slow move & show hitbox',help3:'<kbd>P</kbd> / <kbd>Esc</kbd> Pause　<kbd>M</kbd> Sound on/off',help4:'Phone: drag on the screen to move (touching shows your hitbox)',
+  note:'Your hitbox is only the white dot at the center of your ship. No lives, no bombs.',
+  optMain:'Full run (from the start)',optPrac:(i,n)=>'Practice '+(i+1)+'. '+n,badgeCond:s=>'Survive "'+s+'"',masterCond:'Clear the full run without a hit',unknown:'???',
+  sound:on=>on?'Sound: ON':'Sound: OFF',sayPrac:'PRACTICE',sayBreak:'SURVIVED! +3000',
+  death:(ph,n,mode,s)=>mode==='after'?'Hit right after '+ph+'/7 "'+n+'"':mode==='left'?'Hit on '+ph+'/7 "'+n+'", '+s+'s left':'Hit on '+ph+'/7 "'+n+'"',
+  tag:'#HoshikuzuShooter',shareTail:(n,g,b)=>'Score '+n+' / Graze '+g+' / Badges '+b+'/8',
+  sharePracClear:sp=>'Survived "'+sp+'" in practice!',sharePracOver:sp=>'Got hit on "'+sp+'" in practice…',shareClear:'Cleared Hoshikuzu Shooter: Kiwami without a single hit!! (top 0.1%)',
+  shareOver:(ph,sp)=>'Hoshikuzu Shooter: Kiwami — got hit on '+ph+'/7 "'+sp+'"…',shareInvite:'No shots, no lives, just dodging. How far can you get?\n',
+  copy:'Copy',copied:'Copied',hold:'Long-press the text above',hudPrac:' (practice)',remain:s=>s+'s left',gotBadge:n=>'Badge earned: "'+n+'"',
+  tSub:'No shots · No lives · 7 barrages',tStart:'Enter / Z / Tap to start',pResume:'P / Esc / Tap to resume',overScore:(s,g)=>'Score '+s+'   Graze '+g,
+  retry:'Enter / Tap to try again',shareHint:'Share your result with the buttons in the panel',pracClear:'PRACTICE CLEAR!',allClear:'ALL CLEAR!!',pracDone:n=>'You survived "'+n+'"',top:'You are in the top 0.1%',
+  bestAll:'All clear',bestN:n=>'Cleared '+n+'/7',resume:'Resume',pause:'Pause',langBtn:'日本語',langLabel:'日本語に切り替える'}
+};
+const L=k=>TX[lang][k];
+const sn=i=>lang==='en'?EN_SPELLS[i]:SPELLS[i].n;
+const bn=i=>lang==='en'?EN_BADGES[i]:(i===7?MASTER:BADGES[i][0]);
 
 // ===== 7つの弾幕（d はフレーム数、60で1秒） =====
 const SPELLS=[
@@ -137,7 +179,6 @@ const SPELLS=[
    if(t%36===0)fan(b.x,b.y,7,.13,1,5,C.p,{ac:1.05,mx:7})}},
 ];
 const sel=$('prac');
-sel.innerHTML='<option value="-1">本番（最初から通し）</option>'+SPELLS.map((s,i)=>`<option value="${i}">練習 ${i+1}. ${s.n}</option>`).join('');
 // ===== バッジ =====
 const BADGES=[
  ['針の目を通す者','針雨'],['渦を読む者','双子渦'],['檻抜け','檻'],['流星の傘','流星豪雨'],
@@ -151,15 +192,15 @@ function medal(i,on){
   return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".5" stop-color="#ffd75f"/><stop offset="1" stop-color="#5fe1ff"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="#15133a" stroke="${col}" stroke-width="3"/><polygon points="${pts.join(' ')}" fill="${col}"/></svg>`;
 }
 function renderBadges(){
-  const all=[...BADGES.map(([n,s],i)=>({id:i,n,c:`「${s}」を避けきる`})),{id:7,n:MASTER,c:'本番を被弾ゼロで全クリア'}];
+  const all=[...BADGES.map((_,i)=>({id:i,n:bn(i),c:L('badgeCond')(sn(i))})),{id:7,n:bn(7),c:L('masterCond')}];
   $('badges').innerHTML=all.map(b=>{const on=owned.includes(b.id);
-    return `<div class="bd ${on?'on':'off'}${b.id===7?' master':''}" title="${b.c}">${medal(b.id,on)}<div><span class="bn">${on?b.n:'？？？'}</span><span class="bc">${b.c}</span></div></div>`}).join('');
+    return `<div class="bd ${on?'on':'off'}${b.id===7?' master':''}" title="${b.c}">${medal(b.id,on)}<div><span class="bn">${on?b.n:L('unknown')}</span><span class="bc">${b.c}</span></div></div>`}).join('');
   $('bcount').textContent=`${owned.length}/8`;
 }
 function award(id){
   if(owned.includes(id))return;owned.push(id);
   try{localStorage.setItem('hoshikuzu-goku-badges',JSON.stringify(owned))}catch(e){}
-  newBadge=id===7?MASTER:BADGES[id][0];newBadgeT=240;renderBadges();
+  newBadge=bn(id);newBadgeT=240;renderBadges();
 }
 renderBadges();
 let hi=0,best=-1;try{hi=+localStorage.getItem('hoshikuzu-goku-hi')||0;best=+(localStorage.getItem('hoshikuzu-goku-best')??-1)}catch(e){}
@@ -320,7 +361,7 @@ function bgmStart(k=0){
 }
 function bgmStop(){clearInterval(AU.timer);AU.timer=null;if(!AU.ctx)return;const g=AU.bgm.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.5)}
 function auPause(p){if(!AU.ctx)return;if(p)AU.ctx.suspend();else AU.ctx.resume()}
-function setSound(on){AU.on=on;if(AU.master)AU.master.gain.value=on?1:0;try{localStorage.setItem('hoshikuzu-sound',on?'on':'off')}catch(e){}$('soundBtn').textContent=on?'音：ON':'音：OFF'}
+function setSound(on){AU.on=on;if(AU.master)AU.master.gain.value=on?1:0;try{localStorage.setItem('hoshikuzu-sound',on?'on':'off')}catch(e){}$('soundBtn').textContent=L('sound')(on)}
 
 function reset(ph=0){
   P={x:W/2,y:H-80,r:2.5};eb=[];parts=[];
@@ -328,7 +369,7 @@ function reset(ph=0){
   score=0;graze=0;gcombo=0;gcT=-99;st=0;shake=0;breakT=0;msg='';msgT=0;deathInfo='';
 }
 reset();
-function start(){const v=+sel.value;practice=v>=0;newBadge='';newBadgeT=0;reset(practice?v:0);state='play';if(auInit()){bgmStart(practice?v:0);sStart()}say(practice?'練習モード':'WARNING!!')}
+function start(){const v=+sel.value;practice=v>=0;newBadge='';newBadgeT=0;reset(practice?v:0);state='play';if(auInit()){bgmStart(practice?v:0);sStart()}say(practice?L('sayPrac'):'WARNING!!')}
 function say(t){msg=t;msgT=120}
 
 // ===== 弾 =====
@@ -342,40 +383,40 @@ function clearBullets(){for(const b of eb){parts.push({x:b.x,y:b.y,vx:0,vy:-1,l:
 // ===== ボス（攻撃できない。時間切れまで耐える） =====
 function updBoss(){
   const b=boss;b.t++;
-  if(b.enter){b.y+=(140-b.y)*.06;if(b.t>=60){b.enter=false;b.t=0;say(`${b.ph+1}. ${SPELLS[b.ph].n}`)}return}
-  if(breakT>0){breakT--;if(breakT===0){b.t=0;say(`${b.ph+1}. ${SPELLS[b.ph].n}`)}return}
+  if(b.enter){b.y+=(140-b.y)*.06;if(b.t>=60){b.enter=false;b.t=0;say(`${b.ph+1}. ${sn(b.ph)}`)}return}
+  if(breakT>0){breakT--;if(breakT===0){b.t=0;say(`${b.ph+1}. ${sn(b.ph)}`)}return}
   SPELLS[b.ph].f(b.t,b);
   if(b.t>=SPELLS[b.ph].d){
     burst(b.x,b.y,C.g,40,6);clearBullets();score+=3000;shake=16;reach(b.ph);award(b.ph);
     if(practice){state='clear';makeShare();if(AU.ctx){sClear();bgmStop()}}
-    else if(b.ph<SPELLS.length-1){b.ph++;breakT=90;say('耐えきった！ +3000');if(AU.ctx)sBreak()}
+    else if(b.ph<SPELLS.length-1){b.ph++;breakT=90;say(L('sayBreak'));if(AU.ctx)sBreak()}
     else{score+=50000;award(7);state='clear';saveHi();makeShare();if(AU.ctx)sBreak()}
   }
 }
 function reach(ph){if(practice)return;if(ph>best){best=ph;try{localStorage.setItem('hoshikuzu-goku-best',best)}catch(e){}}}
 function die(){
   burst(P.x,P.y,C.p,60,5);shake=22;state='over';if(AU.ctx){sDeath();bgmStop()}
-  const b=boss,left=b.enter?'':`・残り${Math.ceil((SPELLS[b.ph].d-b.t)/60)}秒`;
-  deathInfo=`${b.ph+1}/7「${SPELLS[b.ph].n}」${breakT?'の直後':left}で被弾`;
+  const b=boss;
+  deathInfo=L('death')(b.ph+1,sn(b.ph),b.enter?'enter':breakT?'after':'left',Math.ceil((SPELLS[b.ph].d-b.t)/60));
   saveHi();makeShare();
 }
 
 // ===== SNSシェア =====
-const SHARE_URL=location.origin+location.pathname.replace(/index\.html$/,''),TAG='#星屑シューター極';
+const SHARE_URL=location.origin+location.pathname.replace(/index\.html$/,''),TAG=()=>L('tag');
 let shareBody='';
 function makeShare(){
-  const sp=SPELLS[boss.ph].n,n=(score).toLocaleString(),tail=`スコア ${n} / グレイズ ${graze} / バッジ ${owned.length}/8`;
+  const sp=sn(boss.ph),n=(score).toLocaleString(),tail=L('shareTail')(n,graze,owned.length);
   let head;
-  if(practice)head=state==='clear'?`練習「${sp}」を避けきった！`:`練習「${sp}」で被弾…`;
-  else if(state==='clear')head='星屑シューター 極を被弾ゼロで全クリアした！！（上位0.1%）';
-  else head=`星屑シューター 極、${boss.ph+1}/7「${sp}」で被弾…`;
-  shareBody=`${head}\n${tail}\n${practice||state!=='clear'?'攻撃なし・残機なしの避けゲー。あなたは何面まで行ける？\n':''}${TAG}`;
+  if(practice)head=state==='clear'?L('sharePracClear')(sp):L('sharePracOver')(sp);
+  else if(state==='clear')head=L('shareClear');
+  else head=L('shareOver')(boss.ph+1,sp);
+  shareBody=`${head}\n${tail}\n${practice||state!=='clear'?L('shareInvite'):''}${TAG()}`;
   const full=shareBody+'\n'+SHARE_URL,e=encodeURIComponent;
   $('shareText').textContent=shareBody;
   $('shX').href=`https://x.com/intent/post?text=${e(shareBody)}&url=${e(SHARE_URL)}`;
   $('shTh').href=`https://www.threads.net/intent/post?text=${e(full)}`;
   $('shLine').href=`https://line.me/R/share?text=${e(full)}`;
-  $('shCopy').textContent='コピー';$('share').hidden=false;
+  $('shCopy').textContent=L('copy');$('share').hidden=false;
 }
 function saveHi(){if(!practice&&score>hi){hi=score;try{localStorage.setItem('hoshikuzu-goku-hi',hi)}catch(e){}}}
 
@@ -451,26 +492,26 @@ function draw(){
     cx.fillStyle='#ffffff22';cx.fillRect(16,14,W-32,6);
     cx.fillStyle=C.c;cx.fillRect(16,14,(W-32)*left/sp.d,6);
     cx.font='14px DotGothic16,monospace';cx.fillStyle='#ecebff';cx.textAlign='left';
-    cx.fillText(`${boss.ph+1}/7 ${sp.n}${practice?'（練習）':''}`,16,38);
-    cx.textAlign='right';cx.fillText(`残り ${Math.ceil(left/60)}秒`,W-16,38);
+    cx.fillText(`${boss.ph+1}/7 ${sn(boss.ph)}${practice?L('hudPrac'):''}`,16,38);
+    cx.textAlign='right';cx.fillText(L('remain')(Math.ceil(left/60)),W-16,38);
   }
   cx.textAlign='center';
   if(msgT>0&&state==='play'){cx.globalAlpha=Math.min(1,msgT/30);cx.font='26px DotGothic16,monospace';cx.fillStyle=C.g;cx.fillText(msg,W/2,H*.42);cx.globalAlpha=1}
-  if(newBadgeT>0&&state==='play'){cx.globalAlpha=Math.min(1,newBadgeT/30);cx.font='18px DotGothic16,monospace';cx.fillStyle=C.c;cx.fillText(`バッジ獲得「${newBadge}」`,W/2,H*.49);cx.globalAlpha=1}
+  if(newBadgeT>0&&state==='play'){cx.globalAlpha=Math.min(1,newBadgeT/30);cx.font='18px DotGothic16,monospace';cx.fillStyle=C.c;cx.fillText(L('gotBadge')(newBadge),W/2,H*.49);cx.globalAlpha=1}
   const big=(t,c,y)=>{cx.font='40px DotGothic16,monospace';cx.fillStyle=c;cx.fillText(t,W/2,y)};
   const small=(t,y)=>{cx.font='17px DotGothic16,monospace';cx.fillStyle='#ecebff';cx.fillText(t,W/2,y)};
-  if(state==='title'){big('星屑シューター 極',C.g,H*.36);small('攻撃不可・残機なし・7つの弾幕',H*.46);small('Enter / Z / タップでスタート',H*.53);
+  if(state==='title'){big(L('bigTitle'),C.g,H*.36);small(L('tSub'),H*.46);small(L('tStart'),H*.53);
     cx.globalCompositeOperation='lighter';for(let i=0;i<24;i++){const a=i*TAU/24+tt*.01;glow(W/2+Math.cos(a)*170,H*.44+Math.sin(a)*170,4,i%2?C.p:C.c)}cx.globalCompositeOperation='source-over'}
-  if(state==='pause'){cx.fillStyle='#05041aaa';cx.fillRect(0,0,W,H);big('PAUSE',C.c,H*.45);small('P / Esc / タップで再開',H*.53)}
-  if(state==='over'){cx.fillStyle='#05041acc';cx.fillRect(0,0,W,H);big('GAME OVER',C.p,H*.38);small(deathInfo,H*.46);small(`スコア ${score}　グレイズ ${graze}`,H*.52);small('Enter / タップでもう一度',H*.6);small('結果はパネルのボタンからSNSにシェアできます',H*.66)}
-  if(state==='clear'){cx.fillStyle='#05041acc';cx.fillRect(0,0,W,H);big(practice?'練習クリア！':'ALL CLEAR!!',C.g,H*.38);small(practice?`「${SPELLS[boss.ph].n}」を避けきった`:'あなたは上位0.1%です',H*.46);if(newBadge){cx.font='20px DotGothic16,monospace';cx.fillStyle=C.c;cx.fillText(`バッジ獲得「${newBadge}」`,W/2,H*.68)}small(`スコア ${score}　グレイズ ${graze}`,H*.52);small('Enter / タップでもう一度',H*.6)}
+  if(state==='pause'){cx.fillStyle='#05041aaa';cx.fillRect(0,0,W,H);big('PAUSE',C.c,H*.45);small(L('pResume'),H*.53)}
+  if(state==='over'){cx.fillStyle='#05041acc';cx.fillRect(0,0,W,H);big('GAME OVER',C.p,H*.38);small(deathInfo,H*.46);small(L('overScore')(score,graze),H*.52);small(L('retry'),H*.6);small(L('shareHint'),H*.66)}
+  if(state==='clear'){cx.fillStyle='#05041acc';cx.fillRect(0,0,W,H);big(practice?L('pracClear'):L('allClear'),C.g,H*.38);small(practice?L('pracDone')(sn(boss.ph)):L('top'),H*.46);if(newBadge){cx.font='20px DotGothic16,monospace';cx.fillStyle=C.c;cx.fillText(L('gotBadge')(newBadge),W/2,H*.68)}small(L('overScore')(score,graze),H*.52);small(L('retry'),H*.6)}
 }
 let lastHud='';
 function hud(){
   const s=`${score}|${hi}|${graze}|${best}|${state}`;if(s===lastHud)return;lastHud=s;
   $('score').textContent=score.toLocaleString();$('hi').textContent=Math.max(hi,practice?0:score).toLocaleString();
-  $('graze').textContent=graze;$('best').textContent=best<0?'—':best>=SPELLS.length-1?'全クリア':`${best+1}/7 突破`;
-  $('pauseBtn').textContent=state==='pause'?'再開':'一時停止';
+  $('graze').textContent=graze;$('best').textContent=best<0?'—':best>=SPELLS.length-1?L('bestAll'):L('bestN')(best+1);
+  $('pauseBtn').textContent=state==='pause'?L('resume'):L('pause');
 }
 
 // ===== ループ（60fps固定） =====
@@ -511,10 +552,23 @@ sel.addEventListener('change',()=>sel.blur());
 $('startBtn').addEventListener('click',e=>{e.currentTarget.blur();start()});
 $('pauseBtn').addEventListener('click',e=>{e.currentTarget.blur();togglePause()});
 $('shCopy').addEventListener('click',async e=>{const b=e.currentTarget;
-  try{await navigator.clipboard.writeText(shareBody+'\n'+SHARE_URL);b.textContent='コピー済み'}
-  catch(err){b.textContent='上の文を長押し';const r=document.createRange();r.selectNodeContents($('shareText'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}});
+  try{await navigator.clipboard.writeText(shareBody+'\n'+SHARE_URL);b.textContent=L('copied')}
+  catch(err){b.textContent=L('hold');const r=document.createRange();r.selectNodeContents($('shareText'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}});
 $('soundBtn').addEventListener('click',e=>{e.currentTarget.blur();auInit();setSound(!AU.on)});
 setSound(AU.on);
+
+// ===== 画面の文言を今の言語にする =====
+function buildOptions(){const v=sel.value;sel.innerHTML='<option value="-1">'+L('optMain')+'</option>'+SPELLS.map((s,i)=>'<option value="'+i+'">'+L('optPrac')(i,sn(i))+'</option>').join('');if(v)sel.value=v}
+function applyLang(){
+  document.documentElement.lang=lang;document.title=L('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=L(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=L(el.dataset.i18nHtml)});
+  buildOptions();renderBadges();setSound(AU.on);
+  const b=$('langBtn');b.textContent=L('langBtn');b.setAttribute('aria-label',L('langLabel'));
+  if(state==='over'||state==='clear')makeShare();lastHud='';
+}
+$('langBtn').addEventListener('click',e=>{e.currentTarget.blur();lang=lang==='ja'?'en':'ja';try{localStorage.setItem('beg-lang',lang)}catch(err){}applyLang()});
+applyLang();
 }
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
