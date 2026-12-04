@@ -106,7 +106,7 @@ select{display:block;width:100%;margin-top:6px;min-height:44px;font:16px "Zen Ka
         <li data-i18n-html="help4">スマホ：画面をなぞって移動（指を置くと低速表示）</li>
       </ul>
       <p class="note" data-i18n="note">当たり判定は自機の中心の白い点だけ。残機もボムもありません。</p>
-      <a class="kofi" href="https://ko-fi.com/blueearthgames" target="_blank" rel="noopener" data-i18n="support">☕ 開発者を応援する</a>
+      <a class="kofi" href="https://ko-fi.com/blueearthgames" target="_blank" rel="noopener" data-i18n="support">☕ 開発者を応援する（$1〜）</a>
     </div>
   </div>
 </div>
@@ -138,7 +138,7 @@ const TX={
   copy:'コピー',copied:'コピー済み',hold:'上の文を長押し',hudPrac:'（練習）',remain:s=>'残り '+s+'秒',gotBadge:n=>'バッジ獲得「'+n+'」',
   tSub:'攻撃不可・残機なし・7つの弾幕',tStart:'Enter / Z / タップでスタート',pResume:'P / Esc / タップで再開',overScore:(s,g)=>'スコア '+s+'　グレイズ '+g,
   retry:'Enter / タップでもう一度',shareHint:'結果はパネルのボタンからSNSにシェアできます',pracClear:'練習クリア！',allClear:'ALL CLEAR!!',pracDone:n=>'「'+n+'」を避けきった',top:'あなたは上位0.1%です',
-  bestAll:'全クリア',bestN:n=>n+'/7 突破',resume:'再開',pause:'一時停止',langBtn:'EN',langLabel:'Switch to English',support:'☕ 開発者を応援する'},
+  bestAll:'全クリア',bestN:n=>n+'/7 突破',resume:'再開',pause:'一時停止',langBtn:'EN',langLabel:'Switch to English',support:'☕ 開発者を応援する（$1〜）'},
  en:{docTitle:'Hoshikuzu Shooter: Kiwami',title:'Hoshikuzu Shooter: Kiwami',bigTitle:'Hoshikuzu Shooter',
   sub:'No shots. Survive all seven barrages without a single hit — one hit sends you back to the start. Score by grazing past bullets; chain your grazes and the sound climbs higher.',
   shareHead:'Share your result',score:'Score',hi:'High score',graze:'Graze',best:'Best',badges:'Badges',prac:'Practice (one barrage only, scores not saved)',start:'Start',
@@ -153,7 +153,7 @@ const TX={
   copy:'Copy',copied:'Copied',hold:'Long-press the text above',hudPrac:' (practice)',remain:s=>s+'s left',gotBadge:n=>'Badge earned: "'+n+'"',
   tSub:'No shots · No lives · 7 barrages',tStart:'Enter / Z / Tap to start',pResume:'P / Esc / Tap to resume',overScore:(s,g)=>'Score '+s+'   Graze '+g,
   retry:'Enter / Tap to try again',shareHint:'Share your result with the buttons in the panel',pracClear:'PRACTICE CLEAR!',allClear:'ALL CLEAR!!',pracDone:n=>'You survived "'+n+'"',top:'You are in the top 0.1%',
-  bestAll:'All clear',bestN:n=>'Cleared '+n+'/7',resume:'Resume',pause:'Pause',langBtn:'日本語',langLabel:'日本語に切り替える',support:'☕ Support the developer'}
+  bestAll:'All clear',bestN:n=>'Cleared '+n+'/7',resume:'Resume',pause:'Pause',langBtn:'日本語',langLabel:'日本語に切り替える',support:'☕ Support the developer ($1+)'}
 };
 const L=k=>TX[lang][k];
 const sn=i=>lang==='en'?EN_SPELLS[i]:SPELLS[i].n;
